@@ -30,14 +30,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Sinistres côté client :
- *  GET  /client/sinistres            -> liste
- *  GET  /client/sinistres?id=..      -> détail
- *  GET  /client/sinistres/declarer   -> formulaire (option ?contrat=..)
- *  POST /client/sinistres/declarer   -> enregistrement (multipart, avec pièces jointes)
- *  POST /client/sinistres/pieces     -> ajout de justificatifs à un sinistre en cours (multipart)
- */
+// Déclaration et suivi des sinistres côté client
 @WebServlet({"/client/sinistres", "/client/sinistres/declarer", "/client/sinistres/pieces"})
 @MultipartConfig(maxFileSize = FichierUtil.TAILLE_MAX, maxRequestSize = 6 * FichierUtil.TAILLE_MAX)
 public class SinistreClientServlet extends HttpServlet {
@@ -97,7 +90,6 @@ public class SinistreClientServlet extends HttpServlet {
 
         Map<String, String> erreurs = new LinkedHashMap<>();
 
-        // --- Contrat : doit exister, appartenir au client et être actif ---
         Contrat contrat = null;
         Integer idContrat = WebUtil.parseId(idContratStr);
         if (idContrat != null) {
@@ -125,7 +117,6 @@ public class SinistreClientServlet extends HttpServlet {
             erreurs.put("montantEstime", "Montant trop élevé.");
         }
 
-        // --- Pièces jointes ---
         List<Part> fichiers = new ArrayList<>();
         boolean tropVolumineux = false;
         try {
@@ -161,7 +152,6 @@ public class SinistreClientServlet extends HttpServlet {
             return;
         }
 
-        // --- Enregistrement ---
         Sinistre s = new Sinistre();
         s.setNumeroSinistre("SIN-" + Year.now() + "-"
                 + UUID.randomUUID().toString().substring(0, 6).toUpperCase(Locale.ROOT));
@@ -197,7 +187,7 @@ public class SinistreClientServlet extends HttpServlet {
         resp.sendRedirect(req.getContextPath() + "/client/sinistres?id=" + s.getIdSinistre());
     }
 
-    /** Ajout de justificatifs à un sinistre du client, tant qu'il n'est pas clos. */
+    // Ajout de justificatifs sur un sinistre non clos
     private void ajouterPieces(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         Utilisateur u = WebUtil.utilisateurConnecte(req);
         Integer id = WebUtil.parseId(req.getParameter("id"));

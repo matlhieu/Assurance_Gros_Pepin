@@ -19,13 +19,9 @@ public class RegisterServlet extends HttpServlet {
 
     private final AuthService authService = new AuthService();
 
-    /**
-     * Affiche le formulaire d'inscription.
-     */
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        // Si l'utilisateur est déjà connecté, on le redirige
         if (request.getSession(false) != null
                 && request.getSession(false).getAttribute("utilisateur") != null) {
             response.sendRedirect(request.getContextPath() + "/client/dashboard");
@@ -35,14 +31,10 @@ public class RegisterServlet extends HttpServlet {
                .forward(request, response);
     }
 
-    /**
-     * Traite la soumission du formulaire d'inscription.
-     */
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        // 1. Récupérer les paramètres
         String nom          = request.getParameter("nom");
         String prenom       = request.getParameter("prenom");
         String email        = request.getParameter("email");
@@ -51,7 +43,6 @@ public class RegisterServlet extends HttpServlet {
         String motDePasse   = request.getParameter("motDePasse");
         String confirmation = request.getParameter("confirmation");
 
-        // 2. Valider côté serveur — le PDF impose la validation dans les servlets
         Map<String, String> erreurs = new HashMap<>();
 
         if (!Validator.isNonVide(nom)) {
@@ -92,7 +83,6 @@ public class RegisterServlet extends HttpServlet {
             erreurs.put("confirmation", "Les mots de passe ne correspondent pas.");
         }
 
-        // 3. Si des erreurs → re-afficher le formulaire avec les valeurs saisies
         if (!erreurs.isEmpty()) {
             request.setAttribute("erreurs", erreurs);
             request.setAttribute("nom", nom);
@@ -105,7 +95,6 @@ public class RegisterServlet extends HttpServlet {
             return;
         }
 
-        // 4. Tenter l'inscription
         try {
             Utilisateur utilisateur = authService.inscrire(
                     nom, prenom, email, motDePasse);
@@ -115,11 +104,9 @@ public class RegisterServlet extends HttpServlet {
             session.setAttribute("utilisateur", utilisateur);
             session.setAttribute("role", utilisateur.getRole());
 
-            // Inscription réussie : le client est connecté et arrive directement dans son espace
             response.sendRedirect(request.getContextPath() + "/client/dashboard");
 
         } catch (IllegalArgumentException e) {
-            // Email déjà utilisé, ou autre erreur métier
             erreurs.put("email", e.getMessage());
             request.setAttribute("erreurs", erreurs);
             request.setAttribute("nom", nom);

@@ -28,11 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Portefeuille clients de l'agent :
- *  GET /agent/clients[?q=..]  -> liste avec indicateurs par client
- *  GET /agent/clients?id=..   -> fiche client (contrats, sinistres, paiements)
- */
+// Liste et fiche des clients pour l'agent
 @WebServlet("/agent/clients")
 public class ClientAgentServlet extends HttpServlet {
 
@@ -41,7 +37,6 @@ public class ClientAgentServlet extends HttpServlet {
     private final SinistreDAO sinistreDAO = new SinistreDAOImpl();
     private final PaiementDAO paiementDAO = new PaiementDAOImpl();
 
-    /** Ligne du tableau des clients. */
     public record LigneClient(Utilisateur client, long nbContrats, long nbActifs, long nbSinistresEnCours) {
         public Utilisateur getClient() { return client; }
         public long getNbContrats() { return nbContrats; }

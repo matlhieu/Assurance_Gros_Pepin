@@ -59,12 +59,7 @@ public class PaiementService {
         }
     }
 
-    /**
-     * Génère l'échéancier d'un contrat : la prime annuelle est répartie en nbEcheances paiements EN_ATTENTE
-     * (12 = mensuel, 4 = trimestriel, 1 = annuel), à partir de la date "debut".
-     * Ne fait rien si le contrat a déjà des échéances en attente (évite les doublons à la réactivation).
-     * @return le nombre d'échéances créées
-     */
+    // Génère l'échéancier d'un contrat en évitant les doublons
     public int genererEcheancier(fr.grouped.projet_assurance.model.Contrat contrat, int nbEcheances, LocalDate debut) {
         if (contrat == null || contrat.getIdContrat() == null || contrat.getPrime() == null) return 0;
         if (nbEcheances != 1 && nbEcheances != 4 && nbEcheances != 12) nbEcheances = 12;

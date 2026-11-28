@@ -13,7 +13,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-/** Contrats du client connecté : liste, ou détail avec ?id=... */
+// Contrats du client connecté
 @WebServlet("/client/contrats")
 public class ContratClientServlet extends HttpServlet {
 

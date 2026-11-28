@@ -10,12 +10,10 @@
 
     <h1>Liste des Types d'Assurance</h1>
 
-    <!-- Lien pour ajouter un nouveau type -->
     <p>
         <a href="${pageContext.request.contextPath}/admin/types?action=form">+ Ajouter un type d'assurance</a>
     </p>
 
-    <!-- Tableau des types -->
     <table border="1" cellpadding="8" cellspacing="0">
         <thead>
             <tr>

@@ -28,7 +28,6 @@
         </section>
 
         <div class="gp-conteneur gp-contenu">
-            <%-- ===== Chiffres clés ===== --%>
             <div class="gp-grille gp-grille-3">
                 <div class="gp-carte gp-kpi">
                     <div class="gp-kpi-haut">
@@ -85,7 +84,6 @@
                     </div>
                 </c:when>
                 <c:otherwise>
-                    <%-- ===== À régler ===== --%>
                     <section class="gp-section">
                         <h2 class="gp-section-titre">À régler</h2>
                         <div class="gp-carte">
@@ -122,7 +120,6 @@
                         </div>
                     </section>
 
-                    <%-- ===== Historique ===== --%>
                     <section class="gp-section">
                         <h2 class="gp-section-titre">Historique</h2>
                         <div class="gp-carte">

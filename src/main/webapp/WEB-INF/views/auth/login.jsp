@@ -13,7 +13,6 @@
     <%@ include file="/WEB-INF/header.jspf" %>
 
     <main class="login">
-        <!-- Partie gauche : visuel -->
         <div class="login-visuel" aria-hidden="true">
             <span class="bulle bulle-1"></span>
             <span class="bulle bulle-2"></span>
@@ -22,18 +21,15 @@
             <p>Vos contrats, vos sinistres et vos paiements, au même endroit.</p>
         </div>
 
-        <!-- Partie droite : formulaire -->
         <div class="login-formulaire">
             <img src="${pageContext.request.contextPath}/image/logo.png" alt="Gros Pépin" class="login-logo">
 
             <h1 class="login-titre">Connexion</h1>
 
-            <%-- Message d'erreur envoyé par LoginServlet : req.setAttribute("erreur", ...) --%>
             <% if (request.getAttribute("erreur") != null) { %>
                 <p class="erreur">${erreur}</p>
             <% } %>
 
-            <%-- Formulaire envoyé en POST à LoginServlet (/login) --%>
             <form method="post" action="${pageContext.request.contextPath}/login">
                 <label for="email">Adresse e-mail</label>
                 <input type="email" id="email" name="email" value="${param.email}" required>

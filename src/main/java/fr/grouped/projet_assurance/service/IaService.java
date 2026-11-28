@@ -26,7 +26,7 @@ public class IaService {
         if (question == null || question.trim().isEmpty()) {
             return "Veuillez poser une question.";
         }
-        if (API_KEY.isBlank() || API_KEY.contains("9GsmZV22hF9X08vz1xFhWGdyb3FYVSITKTgjVWIAmFnOBVBsp7nA")) {
+        if (API_KEY.isBlank() || API_KEY.contains("METTRE_LA_SUITE_DE_LA_CLE_ICI")) {
             return "La clé API Groq n'est pas encore configurée dans IaService.java.";
         }
 

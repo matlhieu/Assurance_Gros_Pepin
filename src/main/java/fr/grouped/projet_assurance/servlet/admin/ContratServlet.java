@@ -29,15 +29,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Gestion des contrats, partagée entre l'agent (/agent/contrats) et l'admin (/admin/contrats).
- *  GET  ?action=list[&statut=..&q=..]   liste filtrable
- *  GET  ?action=form[&id=..]            création / modification
- *  GET  ?action=detail&id=..            fiche contrat
- *  GET  ?action=delete&id=..            suppression (admin uniquement)
- *  POST action=save                     enregistrement
- * Les JSP construisent leurs liens avec ${baseUrl} pour rester dans l'espace courant.
- */
+// Gestion des contrats partagée entre /agent/contrats et /admin/contrats
 @WebServlet({"/admin/contrats", "/agent/contrats"})
 public class ContratServlet extends HttpServlet {
 
@@ -244,7 +236,7 @@ public class ContratServlet extends HttpServlet {
         response.sendRedirect(base + "?action=detail&id=" + contrat.getIdContrat());
     }
 
-    /** Nombre d'échéances choisi dans le formulaire : 12 (mensuel), 4 (trimestriel) ou 1 (annuel). */
+    // 12 (mensuel), 4 (trimestriel) ou 1 (annuel)
     static int nbEcheances(HttpServletRequest request) {
         String v = request.getParameter("echeances");
         return "1".equals(v) ? 1 : "4".equals(v) ? 4 : 12;

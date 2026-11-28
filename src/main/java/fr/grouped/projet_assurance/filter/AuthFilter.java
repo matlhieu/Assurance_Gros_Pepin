@@ -11,14 +11,7 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 
-/**
- * Contrôle d'accès centralisé :
- *  - /client/*  : réservé aux CLIENT
- *  - /agent/*   : AGENT ou ADMIN
- *  - /admin/*   : ADMIN uniquement
- *  - /pieces-jointes : tout utilisateur connecté (les droits fins sont vérifiés dans la servlet)
- * Non connecté -> redirection vers /login ; mauvais rôle -> 403.
- */
+// Contrôle d'accès par rôle sur les espaces privés
 @WebFilter(urlPatterns = {"/client/*", "/agent/*", "/admin/*", "/pieces-jointes"})
 public class AuthFilter extends HttpFilter {
 

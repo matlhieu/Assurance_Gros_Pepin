@@ -51,7 +51,7 @@ public class ContratDAOImpl extends GenericDAOImpl<Contrat, Integer> implements 
         }
     }
 
-    // ---------- Requêtes avec JOIN FETCH (pour l'affichage dans les JSP) ----------
+    // Requêtes avec JOIN FETCH pour les JSP
 
     private static final String SELECT_DETAILS =
         "SELECT DISTINCT c FROM Contrat c "

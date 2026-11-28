@@ -52,9 +52,7 @@
 
         <div class="gp-conteneur gp-contenu">
             <div class="gp-chat gp-carte">
-                <%-- Le fil suit le flux de la page : seule la fenêtre du navigateur défile, pas de barre interne --%>
                 <div class="gp-chat-fil" id="fil">
-                    <%-- Message d'accueil --%>
                     <div class="gp-bulle gp-bulle-ia">
                         <span class="gp-bulle-avatar"><img src="${pageContext.request.contextPath}/image/logo.png" alt=""></span>
                         <div class="gp-bulle-texte">
@@ -120,29 +118,24 @@
             function allerEnBas() {
                 if (fin) fin.scrollIntoView({ block: 'end' });
             }
-            // S'il y a déjà des messages, on arrive en bas de la conversation
             if (document.querySelector('.gp-bulle-client')) allerEnBas();
 
-            // Entrée = envoyer, Maj+Entrée = nouvelle ligne
             champ.addEventListener('keydown', function (e) {
                 if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
                     if (champ.value.trim()) form.requestSubmit();
                 }
             });
-            // Le champ grandit avec le texte
             champ.addEventListener('input', function () {
                 champ.style.height = 'auto';
                 champ.style.height = Math.min(champ.scrollHeight, 160) + 'px';
             });
-            // Un clic sur une suggestion remplit le champ et envoie le formulaire
             document.querySelectorAll('.gp-suggestion').forEach(function (b) {
                 b.addEventListener('click', function () {
                     champ.value = b.textContent.trim();
                     form.requestSubmit();
                 });
             });
-            // Indicateur "l'assistant écrit…" pendant l'appel à l'IA : la page elle-même défile
             form.addEventListener('submit', function () {
                 document.getElementById('attente').hidden = false;
                 allerEnBas();

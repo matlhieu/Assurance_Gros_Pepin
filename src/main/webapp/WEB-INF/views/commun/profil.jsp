@@ -51,7 +51,6 @@
                 </aside>
 
                 <div class="gp-pile">
-                    <%-- ===== Informations personnelles ===== --%>
                     <form method="post" action="${baseUrl}" class="gp-carte">
                         <input type="hidden" name="action" value="infos">
                         <div class="gp-form-section">
@@ -89,7 +88,6 @@
                         </div>
                     </form>
 
-                    <%-- ===== Mot de passe ===== --%>
                     <form method="post" action="${baseUrl}" class="gp-carte" id="securite">
                         <input type="hidden" name="action" value="motDePasse">
                         <div class="gp-form-section">
@@ -140,7 +138,6 @@
     <%@ include file="/WEB-INF/footer.jspf" %>
 
     <script>
-        // Boutons "Afficher / Masquer" des champs mot de passe
         document.querySelectorAll('[data-afficher]').forEach(function (bouton) {
             bouton.addEventListener('click', function () {
                 var champ = document.getElementById(bouton.dataset.afficher);

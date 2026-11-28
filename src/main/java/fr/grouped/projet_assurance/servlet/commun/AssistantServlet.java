@@ -28,22 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * Assistant IA, ouvert à tout le monde (visiteurs, clients, agents, admins).
- *
- *  GET  /assistant            -> conversation en cours
- *  POST question=...          -> pose une question (Post/Redirect/Get)
- *  POST action=effacer        -> nouvelle conversation
- *
- * Le contexte donné à l'IA dépend de qui parle :
- *  - CLIENT connecté      -> son dossier (contrats, garanties, sinistres, paiements)
- *  - AGENT / ADMIN        -> l'offre et les procédures (pas de dossier personnel)
- *  - Visiteur non connecté-> l'offre et les procédures, invitation à créer un compte
- *
- * La page étant publique, un compteur simple en session limite à 30 questions
- * par heure et par visiteur pour ne pas épuiser le quota de la clé API.
- * La conversation (10 derniers échanges) est gardée en session.
- */
+// Assistant IA : gère la conversation en session selon le rôle (max 30 questions/h)
 @WebServlet("/assistant")
 public class AssistantServlet extends HttpServlet {
 
@@ -52,7 +37,6 @@ public class AssistantServlet extends HttpServlet {
     private static final int MAX_QUESTIONS_PAR_HEURE = 30;
     private static final long FENETRE_MS = 3_600_000L; // 1 heure
 
-    /** Un échange question / réponse (getters pour la JSP). */
     public record Echange(String question, String reponse) {
         public String getQuestion() { return question; }
         public String getReponse() { return reponse; }
@@ -68,13 +52,11 @@ public class AssistantServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         Utilisateur u = WebUtil.utilisateurConnecte(req);
         req.setAttribute("conversation", conversation(req.getSession()));
-        // Les questions suggérées sont définies côté serveur : plus simple à maintenir que des
-        // listes écrites dans la JSP (les apostrophes françaises cassent les listes littérales EL).
+        // Définies côté serveur : les apostrophes françaises cassent les listes EL en JSP
         req.setAttribute("suggestions", suggestions(u));
         req.getRequestDispatcher("/WEB-INF/views/commun/assistant.jsp").forward(req, resp);
     }
 
-    /** Questions cliquables affichées au-dessus du champ de saisie, selon le profil. */
     private static List<String> suggestions(Utilisateur u) {
         if (u == null) {
             return List.of(
@@ -132,11 +114,10 @@ public class AssistantServlet extends HttpServlet {
             conv.add(new Echange(question, reponse));
             while (conv.size() > MAX_ECHANGES) conv.remove(0);
         }
-        // Post/Redirect/Get : un F5 ne renvoie pas la question
         resp.sendRedirect(req.getContextPath() + "/assistant#fin");
     }
 
-    /** Compteur anti-abus : 30 questions max par heure et par session. Renvoie true si la question est autorisée. */
+    // Limite à 30 questions/h par session
     private boolean sousQuota(HttpSession session) {
         long maintenant = System.currentTimeMillis();
         Long debut = (Long) session.getAttribute("iaFenetreDebut");
@@ -161,14 +142,12 @@ public class AssistantServlet extends HttpServlet {
         return conv;
     }
 
-    /** Le contexte dépend du rôle : dossier personnel pour un CLIENT, offre publique sinon. */
     private String contexte(Utilisateur u) {
         if (u == null) return contexteVisiteur();
         if ("CLIENT".equals(u.getRole())) return contexteClient(u);
         return contextePersonnel(u);
     }
 
-    /** Contexte des visiteurs non connectés : l'offre commerciale, sans aucune donnée personnelle. */
     private String contexteVisiteur() {
         StringBuilder sb = new StringBuilder();
         sb.append("La personne qui parle est un VISITEUR non connecté. Ne parle pas de « son dossier » ou de « ses contrats » : ")
@@ -178,7 +157,6 @@ public class AssistantServlet extends HttpServlet {
         return sb.toString();
     }
 
-    /** Contexte des AGENT / ADMIN : l'offre et les procédures, mais pas de dossier personnel. */
     private String contextePersonnel(Utilisateur u) {
         StringBuilder sb = new StringBuilder();
         sb.append("La personne qui parle est un membre du personnel (rôle ").append(u.getRole())
@@ -188,7 +166,6 @@ public class AssistantServlet extends HttpServlet {
         return sb.toString();
     }
 
-    /** Offre commerciale publique : types d'assurance, prix de base et garanties associées. */
     private String offreGrosPepin() {
         StringBuilder sb = new StringBuilder("OFFRE GROS PÉPIN :\n");
         try {
@@ -220,7 +197,6 @@ public class AssistantServlet extends HttpServlet {
         return sb.toString();
     }
 
-    /** Tout ce que l'assistant doit savoir sur le client pour répondre aux questions sur son dossier. */
     private String contexteClient(Utilisateur u) {
         int id = u.getIdUtilisateur();
         List<Contrat> contrats = contratDAO.findByClientAvecDetails(id);

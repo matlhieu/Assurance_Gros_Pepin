@@ -9,14 +9,13 @@ public interface SinistreDAO extends GenericDAO<Sinistre, Integer> {
     List<Sinistre> findByClient(Integer clientId);
     List<Sinistre> findByStatut(String statut);
 
-    // Versions qui chargent aussi le contrat, le client, le type et les pièces jointes
+    // Chargement complet pour les JSP
     List<Sinistre> findAllAvecDetails();
     List<Sinistre> findByClientAvecDetails(Integer clientId);
     Sinistre findByIdAvecDetails(Integer idSinistre);
 
-    // Pièce jointe + son sinistre/contrat/client (pour vérifier les droits avant téléchargement)
+    // Pièce jointe avec son propriétaire pour vérifier les droits
     PieceJointe findPieceJointeAvecProprietaire(Integer idPiece);
 
-    /** Enregistre de nouvelles pièces jointes pour un sinistre existant. */
     void ajouterPiecesJointes(List<PieceJointe> pieces);
 }

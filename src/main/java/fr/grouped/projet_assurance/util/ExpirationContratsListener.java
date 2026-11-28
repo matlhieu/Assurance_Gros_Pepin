@@ -9,10 +9,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Au démarrage de l'application puis toutes les 6 heures : les contrats ACTIF dont la date de fin
- * est passée deviennent EXPIRE. Personne n'a besoin d'y penser.
- */
+// Passe en EXPIRE les contrats actifs dépassés au démarrage puis toutes les 6h
 @WebListener
 public class ExpirationContratsListener implements ServletContextListener {
 

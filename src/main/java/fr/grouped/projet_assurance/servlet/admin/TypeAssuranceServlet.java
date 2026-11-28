@@ -20,7 +20,6 @@ public class TypeAssuranceServlet extends HttpServlet {
 
     @Override
     public void init() throws ServletException {
-        // On initialise le DAO une seule fois quand le servlet démarre
         typeDAO = new TypeAssuranceDAOImpl();
     }
 
@@ -64,13 +63,11 @@ public class TypeAssuranceServlet extends HttpServlet {
         String action = request.getParameter("action");
 
         if ("save".equals(action)) {
-            // 1. Récupération des données du formulaire
             String idParam = request.getParameter("id");
             String nom = request.getParameter("nom");
             String description = request.getParameter("description");
             String prixStr = request.getParameter("prixBase");
 
-            // 2. Création de l'objet
             TypeAssurance type = new TypeAssurance();
             if (idParam != null && !idParam.isEmpty()) {
                 type.setIdTypeAssurance(Integer.parseInt(idParam));

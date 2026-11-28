@@ -18,13 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Gestion des utilisateurs et de leurs rôles, réservée à l'administrateur (§2.1 du cahier des charges).
- *  GET  ?action=list[&role=..&q=..]  liste filtrable par rôle et par recherche
- *  GET  ?action=form[&id=..]        création / modification
- *  GET  ?action=delete&id=..        suppression (impossible sur soi-même)
- *  POST action=save                 enregistrement (mot de passe hashé)
- */
+// Gestion des utilisateurs et rôles (admin)
 @WebServlet("/admin/utilisateurs")
 public class UtilisateurAdminServlet extends HttpServlet {
 

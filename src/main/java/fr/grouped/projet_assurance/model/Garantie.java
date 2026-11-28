@@ -3,12 +3,12 @@ package fr.grouped.projet_assurance.model;
 import jakarta.persistence.*;
 
 
-@Entity // <-- AJOUTE
+@Entity
 @Table(name = "garanties") 
 public class Garantie {
 
-    @Id // <-- AJOUTE
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // <-- AJOUTE
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_garantie")
     private Integer idGarantie;
     @Column(nullable = false)

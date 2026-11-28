@@ -28,7 +28,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** Statistiques du portefeuille (agent et admin). Les graphiques sont des barres en CSS : aucune librairie externe. */
+// Statistiques du portefeuille (agent et admin)
 @WebServlet({"/agent/statistiques", "/admin/statistiques"})
 public class StatistiquesServlet extends HttpServlet {
 
@@ -37,7 +37,6 @@ public class StatistiquesServlet extends HttpServlet {
     private final PaiementDAO paiementDAO = new PaiementDAOImpl();
     private final fr.grouped.projet_assurance.dao.UtilisateurDAO utilisateurDAO = new fr.grouped.projet_assurance.dao.impl.UtilisateurDAOImpl();
 
-    /** Une barre de graphique : libellé, valeur affichée, pourcentage de la plus grande barre. */
     public record Barre(String libelle, String valeur, long pourcentage) {
         public String getLibelle() { return libelle; }
         public String getValeur() { return valeur; }
@@ -128,7 +127,6 @@ public class StatistiquesServlet extends HttpServlet {
         req.getRequestDispatcher("/WEB-INF/views/agent/statistiques.jsp").forward(req, resp);
     }
 
-    /** Transforme des valeurs en barres proportionnelles à la plus grande. */
     private static List<Barre> barres(Map<String, Long> valeurs, boolean centimes) {
         long max = valeurs.values().stream().mapToLong(Long::longValue).max().orElse(0);
         List<Barre> res = new ArrayList<>();

@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** Garanties du client : celles de ses contrats actifs, et celles qu'il n'a pas encore. */
+// Garanties couvertes et non couvertes du client connecté
 @WebServlet("/client/garanties")
 public class GarantieClientServlet extends HttpServlet {
 

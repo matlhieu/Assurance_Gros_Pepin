@@ -18,10 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/**
- * Téléchargement d'une pièce jointe : /pieces-jointes?id=..
- * Autorisé pour un agent/admin, ou pour le client propriétaire du sinistre.
- */
+// Téléchargement sécurisé d'une pièce jointe (agent/admin ou propriétaire)
 @WebServlet("/pieces-jointes")
 public class PieceJointeServlet extends HttpServlet {
 

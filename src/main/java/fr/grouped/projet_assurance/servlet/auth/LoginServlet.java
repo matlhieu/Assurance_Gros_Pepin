@@ -25,7 +25,6 @@ public class LoginServlet extends HttpServlet {
         String email = req.getParameter("email");
         String motDePasse = req.getParameter("motDePasse");
 
-        // Validation simple côté serveur
         if (email == null || email.isBlank() || motDePasse == null || motDePasse.isBlank()) {
             req.setAttribute("erreur", "Email et mot de passe sont obligatoires.");
             req.getRequestDispatcher("/WEB-INF/views/auth/login.jsp").forward(req, resp);
@@ -39,11 +38,9 @@ public class LoginServlet extends HttpServlet {
             return;
         }
 
-        // Stockage en session
         req.getSession().setAttribute("utilisateur", u);
         req.getSession().setAttribute("role", u.getRole());
 
-        // Redirection selon le rôle
         switch (u.getRole()) {
             case "ADMIN"  -> resp.sendRedirect(req.getContextPath() + "/admin/dashboard");
             case "AGENT"  -> resp.sendRedirect(req.getContextPath() + "/agent/dashboard");

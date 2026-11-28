@@ -24,21 +24,21 @@ import jakarta.persistence.EnumType;
 @Table(name = "contrats")
 public class Contrat {
 
-    @Id // <--- IL MANQUE CETTE LIGNE
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // <--- ET CELLE-CI AUSSI
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_contrat") 
     private Integer idContrat;
-    @Column(name = "date_debut", nullable = false) // <-- AJOUTE
+    @Column(name = "date_debut", nullable = false)
     private LocalDate dateDebut;
 
-    @Column(name = "date_fin", nullable = false) // <-- AJOUTE
+    @Column(name = "date_fin", nullable = false)
     private LocalDate dateFin;
 
-    @Column(name = "numero_contrat", nullable = false, unique = true) // <-- AJOUTE
+    @Column(name = "numero_contrat", nullable = false, unique = true)
     private String numContrat;
     @Column(nullable = false)
     private BigDecimal prime;
-    @Enumerated(EnumType.STRING) // <-- AJOUTE CETTE LIGNE
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private StatutContrat statut;
     @ManyToOne(fetch = FetchType.LAZY)

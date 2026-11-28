@@ -17,20 +17,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Traitement des sinistres par un agent (ou un admin) :
- *  GET  /agent/sinistres[?statut=..]   -> liste filtrable
- *  GET  /agent/sinistres?id=..         -> détail + actions
- *  POST /agent/sinistres  action=statut      (id, nouveauStatut, commentaire)
- *  POST /agent/sinistres  action=indemniser  (id, montant)
- * Même servlet sur /admin/sinistres (le filtre gère les rôles).
- */
+// Traitement des sinistres côté agent et admin
 @WebServlet({"/agent/sinistres", "/admin/sinistres"})
 public class SinistreGestionServlet extends HttpServlet {
 
     public static final List<String> STATUTS = List.of("DECLARE", "EN_ANALYSE", "ACCEPTE", "REFUSE", "INDEMNISE");
 
-    /** Transitions autorisées (identiques aux règles de SinistreService). */
+    // Transitions autorisées entre statuts (doit correspondre à SinistreService)
     private static final Map<String, List<String>> TRANSITIONS = Map.of(
             "DECLARE", List.of("EN_ANALYSE"),
             "EN_ANALYSE", List.of("ACCEPTE", "REFUSE"));

@@ -11,15 +11,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Stockage des pièces jointes HORS du dossier web (elles ne sont donc jamais servies directement).
- * Dossier : propriété système "assurance.uploads", sinon ~/assurance-uploads.
- */
+// Stockage des pièces jointes hors du dossier web (~/assurance-uploads ou -Dassurance.uploads)
 public final class FichierUtil {
 
     public static final long TAILLE_MAX = 5L * 1024 * 1024; // 5 Mo par fichier
 
-    /** Extensions autorisées -> type MIME renvoyé au téléchargement. */
     public static final Map<String, String> TYPES_AUTORISES = Map.of(
             "pdf", "application/pdf",
             "jpg", "image/jpeg",
@@ -37,21 +33,19 @@ public final class FichierUtil {
         return dir.toAbsolutePath().normalize();
     }
 
-    /** Extension en minuscules ("" si aucune). */
     public static String extension(String nomFichier) {
         if (nomFichier == null) return "";
         int i = nomFichier.lastIndexOf('.');
         return i < 0 ? "" : nomFichier.substring(i + 1).toLowerCase(Locale.ROOT);
     }
 
-    /** Nom d'origine nettoyé (sans chemin), pour l'affichage uniquement. */
     public static String nomAffichable(Part part) {
         String nom = Paths.get(part.getSubmittedFileName()).getFileName().toString();
         nom = nom.replaceAll("[^\\p{L}\\p{N}._ -]", "_");
         return nom.length() > 200 ? nom.substring(nom.length() - 200) : nom;
     }
 
-    /** Vérifie extension, taille et signature réelle du fichier. Renvoie un message d'erreur ou null. */
+    // Vérifie extension, taille et signature réelle du fichier
     public static String verifier(Part part) throws IOException {
         String ext = extension(part.getSubmittedFileName());
         if (!TYPES_AUTORISES.containsKey(ext)) {
@@ -66,7 +60,6 @@ public final class FichierUtil {
         return null;
     }
 
-    /** Enregistre le fichier sous un nom aléatoire et renvoie ce nom (à stocker en base). */
     public static String enregistrer(Part part) throws IOException {
         String nomStocke = UUID.randomUUID() + "." + extension(part.getSubmittedFileName());
         try (InputStream in = part.getInputStream()) {
@@ -75,7 +68,7 @@ public final class FichierUtil {
         return nomStocke;
     }
 
-    /** Résout un nom stocké en chemin, en refusant toute sortie du dossier (path traversal). */
+    // Empêche tout path traversal hors du dossier d'upload
     public static Path resoudre(String nomStocke) throws IOException {
         Path dir = dossier();
         Path fichier = dir.resolve(nomStocke).normalize();
@@ -89,11 +82,10 @@ public final class FichierUtil {
         try {
             Files.deleteIfExists(resoudre(nomStocke));
         } catch (IOException ignored) {
-            // rien à faire : nettoyage best-effort
         }
     }
 
-    /** Compare les premiers octets ("magic numbers") avec le format annoncé. */
+    // Vérifie les magic numbers du fichier
     private static boolean signatureValide(Part part, String ext) throws IOException {
         byte[] debut = new byte[8];
         int lus;

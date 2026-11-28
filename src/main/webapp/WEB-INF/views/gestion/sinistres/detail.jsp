@@ -41,7 +41,6 @@
             <div class="gp-colonnes">
                 <div class="gp-pile">
 
-                    <%-- ===== Traitement : un seul formulaire, un bouton par décision ===== --%>
                     <c:if test="${sinistre.statut == 'DECLARE' or sinistre.statut == 'EN_ANALYSE' or sinistre.statut == 'ACCEPTE'}">
                         <section class="gp-carte">
                             <form method="post" action="${baseUrl}">
@@ -123,7 +122,6 @@
                         </c:if>
                     </c:if>
 
-                    <%-- ===== Dossier ===== --%>
                     <section class="gp-carte">
                         <div class="gp-carte-entete"><h2 class="gp-carte-titre">Déclaration du client</h2></div>
                         <div class="gp-carte-corps"><p class="gp-texte"><c:out value="${sinistre.description}"/></p></div>

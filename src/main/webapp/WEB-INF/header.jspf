@@ -1,13 +1,12 @@
 <%@ page pageEncoding="UTF-8" %>
 <% String roleConnecte = (String) session.getAttribute("role"); %>
 <%!
-    /** Renvoie " actif" si la page courante commence par ce préfixe : l'onglet est alors souligné. */
     private static String actif(String cheminCourant, String prefixe) {
         return cheminCourant.startsWith(prefixe) ? " actif" : "";
     }
 %>
 <%
-    // URL demandée par le navigateur (et non le chemin de la JSP, après le forward de la servlet)
+    // URI avant forward pour surligner l'onglet actif
     String uriCourante = (String) request.getAttribute("jakarta.servlet.forward.request_uri");
     if (uriCourante == null) uriCourante = request.getRequestURI();
     String cheminCourant = uriCourante.substring(request.getContextPath().length());
@@ -24,7 +23,6 @@
 
         <div class="actions">
             <% if (roleConnecte == null) { %>
-                <%-- Visiteur non connecté --%>
                 <a href="${pageContext.request.contextPath}/register" class="action">
                     <svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3.1-6.5 7-6.5 1.4 0 2.7.3 3.8.9M18 14v6M15 17h6"/></svg>
                     <span>Inscription</span>
@@ -34,8 +32,6 @@
                     <span>Espace<br>personnel</span>
                 </a>
             <% } else { %>
-                <%-- Utilisateur connecté --%>
-                <%-- Mon profil : /client/profil, /agent/profil ou /admin/profil selon le rôle --%>
                 <a href="${pageContext.request.contextPath}/<%= roleConnecte.toLowerCase() %>/profil" class="action">
                     <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
                     <span>Mon profil</span>
@@ -48,7 +44,6 @@
         </div>
     </div>
 
-    <!-- Ligne 2 : navigation selon le rôle -->
     <nav class="entete-bas">
         <% if (roleConnecte == null) { %>
             <a href="${pageContext.request.contextPath}/index.jsp" class="accueil-icone" title="Accueil">

@@ -10,10 +10,7 @@ import fr.grouped.projet_assurance.util.HibernateUtil;
 
 public class PaiementDAOImpl extends GenericDAOImpl<Paiement, Integer> implements PaiementDAO {
 
-    /**
-     * Charge aussi le contrat, son client et son type : les JSP affichent p.contrat.numContrat,
-     * ce qui provoquait une LazyInitializationException une fois la session fermée.
-     */
+    // Charge contrat, client et type pour éviter les LazyInitializationException en JSP
     private static final String FETCH_CONTRAT =
         "SELECT p FROM Paiement p JOIN FETCH p.contrat c JOIN FETCH c.utilisateur JOIN FETCH c.typeAssurance ";
 

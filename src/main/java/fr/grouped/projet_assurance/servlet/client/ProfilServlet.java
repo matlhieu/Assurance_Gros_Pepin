@@ -17,11 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Profil de l'utilisateur connecté (client, agent ou admin) :
- *  POST action=infos       -> prénom, nom, e-mail
- *  POST action=motDePasse  -> changement de mot de passe (ancien mot de passe obligatoire)
- */
+// Profil de l'utilisateur connecté (infos et changement de mot de passe)
 @WebServlet({"/client/profil", "/agent/profil", "/admin/profil"})
 public class ProfilServlet extends HttpServlet {
 

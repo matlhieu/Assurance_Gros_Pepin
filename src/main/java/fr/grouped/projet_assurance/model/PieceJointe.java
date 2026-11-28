@@ -20,8 +20,6 @@ public class PieceJointe {
     @JoinColumn(name = "id_sinistre", nullable = false)
     private Sinistre sinistre;
 
-    // Getters and setters
-
     public Integer getIdPiece() { 
         return idPiece; 
     }

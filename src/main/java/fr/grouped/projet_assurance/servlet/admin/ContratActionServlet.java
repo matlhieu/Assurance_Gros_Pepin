@@ -14,10 +14,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.LocalDate;
 
-/**
- * Cycle de vie d'un contrat (agent et admin) : activer, suspendre, résilier, renouveler.
- * En POST uniquement : une action qui modifie des données ne doit pas passer par un simple lien.
- */
+// Cycle de vie d'un contrat (POST uniquement)
 @WebServlet({"/admin/contrats/action", "/agent/contrats/action"})
 public class ContratActionServlet extends HttpServlet {
 

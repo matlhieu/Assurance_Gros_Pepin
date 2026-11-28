@@ -6,13 +6,13 @@ import java.util.ArrayList;
 import java.util.List;
 import jakarta.persistence.*;
 
-@Entity // <-- AJOUTE
+@Entity
 @Table(name = "types_assurance")
 public class TypeAssurance {
 
-    @Id // <-- AJOUTE
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // <-- AJOUTE
-    @Column(name = "id_type") // nom de la colonne dans schema.sql (id_type_assurance n existait pas)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_type")
     private Integer idTypeAssurance;
     @Column(nullable = false)
     private String nom;

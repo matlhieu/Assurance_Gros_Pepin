@@ -54,7 +54,6 @@
                 </a>
             </div>
 
-            <%-- ===== Liste ===== --%>
             <div class="gp-carte gp-section">
                 <div class="gp-outils">
                     <nav class="gp-onglets" aria-label="Filtrer par statut">
@@ -128,7 +127,6 @@
                 </c:choose>
             </div>
 
-            <%-- ===== Nouveau paiement ===== --%>
             <form method="post" action="${pageContext.request.contextPath}/agent/paiements" class="gp-carte gp-section" id="nouveau">
                 <input type="hidden" name="action" value="enregistrer">
                 <div class="gp-form-section">

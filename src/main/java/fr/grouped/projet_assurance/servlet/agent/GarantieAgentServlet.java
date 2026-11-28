@@ -23,12 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Gestion des garanties par l'agent (§2.4 du sujet) :
- *  GET  /agent/garanties[?modifier=id]       -> catalogue + formulaire (création ou modification)
- *  POST action=enregistrer (id?, nom, description)
- *  POST action=supprimer (id)                -> refusé si la garantie est utilisée par un contrat ou un produit
- */
+// Catalogue et CRUD des garanties côté agent
 @WebServlet("/agent/garanties")
 public class GarantieAgentServlet extends HttpServlet {
 

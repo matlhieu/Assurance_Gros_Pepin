@@ -16,7 +16,7 @@ import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 
-/** Paiements du client connecté : échéances à régler + historique. */
+// Échéances à régler et historique des paiements du client
 @WebServlet("/client/paiements")
 public class PaiementClientServlet extends HttpServlet {
 
@@ -24,7 +24,6 @@ public class PaiementClientServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        // Le filtre garantit qu'un client est connecté (plus de client "3" par défaut)
         Utilisateur utilisateur = WebUtil.utilisateurConnecte(req);
         List<Paiement> paiements = paiementDAO.findByClientId(utilisateur.getIdUtilisateur());
 

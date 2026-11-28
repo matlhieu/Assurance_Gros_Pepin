@@ -10,15 +10,12 @@
 
     <h1>${empty type ? 'Ajouter un type d\'assurance' : 'Modifier le type d\'assurance'}</h1>
 
-    <!-- Formulaire d'ajout / modification -->
     <form action="${pageContext.request.contextPath}/admin/types" method="post">
         
-        <!-- On cache l'ID s'il existe (pour la modification) -->
         <c:if test="${not empty type}">
             <input type="hidden" name="id" value="${type.idTypeAssurance}">
         </c:if>
         
-        <!-- On indique au servlet qu'on veut sauvegarder -->
         <input type="hidden" name="action" value="save">
 
         <div>

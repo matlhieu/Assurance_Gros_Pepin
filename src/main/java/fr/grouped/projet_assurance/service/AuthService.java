@@ -16,15 +16,10 @@ public class AuthService {
         this.utilisateurDAO = new UtilisateurDAOImpl();
     }
 
-    // Pour les tests unitaires : injection
     public AuthService(UtilisateurDAO dao) {
         this.utilisateurDAO = dao;
     }
 
-    /**
-     * Inscrit un nouveau client.
-     * @throws IllegalArgumentException si l'email est déjà utilisé
-     */
     public Utilisateur inscrire(String nom, String prenom, String email,
                                 // String telephone, String adresse,
                                 String motDePasse) {
@@ -74,10 +69,6 @@ public class AuthService {
         return false;
     }
 
-    /**
-     * Authentifie un utilisateur.
-     * @return l'utilisateur si email + mot de passe corrects, sinon null
-     */
     public Utilisateur authentifier(String email, String motDePasse) {
         Utilisateur u = utilisateurDAO.findByEmail(email);
         if (u == null) return null;

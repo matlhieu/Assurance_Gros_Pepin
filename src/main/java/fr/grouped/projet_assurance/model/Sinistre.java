@@ -47,8 +47,6 @@ public class Sinistre {
     @OneToMany(mappedBy = "sinistre", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PieceJointe> piecesJointes = new ArrayList<>(); 
 
-    // --- GETTERS ET SETTERS ---
-    
     public Integer getIdSinistre() { 
         return idSinistre;
     }
@@ -85,7 +83,6 @@ public class Sinistre {
         return montantEstime;
     }
 
-    // SÉCURISATION : Vérifie null et <= 0
     public void setMontantEstime(BigDecimal montantEstime) {
         if (montantEstime == null) {
             throw new IllegalArgumentException("Le montant estimé est obligatoire.");
@@ -116,7 +113,6 @@ public class Sinistre {
         return montantIndemnise;
     }
 
-    // SÉCURISATION : Si ce n'est pas null, doit être > 0
     public void setMontantIndemnise(BigDecimal montantIndemnise) {
         if (montantIndemnise != null && montantIndemnise.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Le montant indemnisé doit être supérieur à zéro.");
@@ -132,8 +128,6 @@ public class Sinistre {
         this.commentaireAgent = commentaireAgent;
     }
 
-    // --- GETTERS ET SETTERS POUR LES RELATIONS  ---
-    
     public Contrat getContrat() {
         return contrat;
     }

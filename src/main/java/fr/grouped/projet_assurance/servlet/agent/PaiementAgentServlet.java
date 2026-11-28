@@ -24,12 +24,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Gestion des paiements par un agent :
- *  GET  /agent/paiements[?statut=..&q=..]       -> liste filtrable + formulaire d'enregistrement
- *  POST action=encaisser (idPaiement, modePaiement) -> une échéance en attente passe à EFFECTUE
- *  POST action=enregistrer (idContrat, montant, ...) -> nouveau paiement
- */
+// Liste, encaissement et ajout de paiements côté agent
 @WebServlet("/agent/paiements")
 public class PaiementAgentServlet extends HttpServlet {
 

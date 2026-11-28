@@ -58,7 +58,6 @@
                         <form method="post" action="${pageContext.request.contextPath}/client/sinistres/declarer"
                               enctype="multipart/form-data" class="gp-carte">
 
-                            <%-- 1. Contrat --%>
                             <div class="gp-form-section">
                                 <h2 class="gp-etape-titre"><span class="gp-etape-num">1</span> Contrat concerné</h2>
                                 <p class="gp-etape-aide">Choisissez le contrat qui couvre ce sinistre.</p>
@@ -85,7 +84,6 @@
                                 </div>
                             </div>
 
-                            <%-- 2. Nature --%>
                             <div class="gp-form-section">
                                 <h2 class="gp-etape-titre"><span class="gp-etape-num">2</span> Nature du sinistre</h2>
                                 <p class="gp-etape-aide">Que s'est-il passé ?</p>
@@ -107,7 +105,6 @@
                                 </div>
                             </div>
 
-                            <%-- 3. Circonstances --%>
                             <div class="gp-form-section">
                                 <h2 class="gp-etape-titre"><span class="gp-etape-num">3</span> Circonstances</h2>
                                 <p class="gp-etape-aide">Plus votre description est précise, plus le traitement sera rapide.</p>
@@ -131,7 +128,6 @@
                                 </div>
                             </div>
 
-                            <%-- 4. Justificatifs --%>
                             <div class="gp-form-section">
                                 <h2 class="gp-etape-titre"><span class="gp-etape-num">4</span> Justificatifs</h2>
                                 <p class="gp-etape-aide">Photos des dégâts, factures, constat amiable, dépôt de plainte…</p>
@@ -185,7 +181,6 @@
     <%@ include file="/WEB-INF/footer.jspf" %>
 
     <script>
-        // Affiche la liste des fichiers choisis sous la zone de dépôt
         (function () {
             var input = document.getElementById('piecesJointes');
             var depot = document.getElementById('depot');

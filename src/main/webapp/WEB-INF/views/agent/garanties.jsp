@@ -33,7 +33,6 @@
         <div class="gp-conteneur gp-contenu">
             <%@ include file="/WEB-INF/views/commun/flash.jspf" %>
 
-            <%-- ===== Par produit ===== --%>
             <div class="gp-grille gp-grille-2">
                 <c:forEach var="t" items="${types}">
                     <section class="gp-carte">
@@ -67,7 +66,6 @@
                 </c:forEach>
             </div>
 
-            <%-- ===== Toutes les garanties ===== --%>
             <div class="gp-colonnes gp-section">
                 <section>
                     <h2 class="gp-section-titre">Toutes les garanties</h2>

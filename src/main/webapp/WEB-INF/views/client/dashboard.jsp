@@ -32,7 +32,6 @@
 
         <div class="gp-conteneur gp-contenu">
 
-            <%-- ===== Chiffres clés ===== --%>
             <div class="gp-grille gp-grille-3">
                 <a href="${pageContext.request.contextPath}/client/contrats" class="gp-carte gp-kpi">
                     <div class="gp-kpi-haut">
