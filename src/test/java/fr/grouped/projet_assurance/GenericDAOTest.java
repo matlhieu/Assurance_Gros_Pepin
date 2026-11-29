@@ -1,23 +1,30 @@
 package fr.grouped.projet_assurance;
 
-import fr.grouped.projet_assurance.dao.impl.UtilisateurDAOImpl;
 import fr.grouped.projet_assurance.model.Utilisateur;
-import org.junit.jupiter.api.*;
+import fr.grouped.projet_assurance.repository.UtilisateurRepository;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@SpringBootTest
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class GenericDAOTest {
 
-    private static UtilisateurDAOImpl dao;
-    private static int idCree;
+    @Autowired
+    private UtilisateurRepository utilisateurRepository;
 
-    @BeforeAll
-    static void init() {
-        dao = new UtilisateurDAOImpl();
-    }
+    private static int idCree;
 
     @Test
     @Order(1)
@@ -29,52 +36,44 @@ class GenericDAOTest {
         u.setPrenom("JUnit");
         u.setRole("CLIENT");
 
-        dao.save(u);
-        assertTrue(u.getIdUtilisateur() > 0,
-            "L'id doit être généré (IDENTITY) après save");
-
+        u = utilisateurRepository.save(u);
+        assertTrue(u.getIdUtilisateur() > 0, "L'id doit être généré après save");
         idCree = u.getIdUtilisateur();
-        System.out.println("✅ Utilisateur inséré avec id = " + idCree);
     }
 
     @Test
     @Order(2)
     void findByIdRetourneLUtilisateur() {
         assertTrue(idCree > 0, "Le test 1 doit avoir réussi");
-
-        Utilisateur u = dao.findById(idCree);
-        assertNotNull(u, "findById doit retourner l'utilisateur");
+        Utilisateur u = utilisateurRepository.findById(idCree).orElse(null);
+        assertNotNull(u);
         assertEquals("Test", u.getNom());
         assertEquals("CLIENT", u.getRole());
-        System.out.println("✅ findById OK pour id = " + idCree);
     }
 
     @Test
     @Order(3)
     void findAllRetourneLesUtilisateurs() {
-        List<Utilisateur> tous = dao.findAll();
+        List<Utilisateur> tous = utilisateurRepository.findAll();
         assertNotNull(tous);
-        assertFalse(tous.isEmpty(), "findAll ne doit pas être vide");
-        System.out.println("✅ findAll : " + tous.size() + " utilisateurs");
+        assertFalse(tous.isEmpty());
     }
 
     @Test
     @Order(4)
     void updateModifieEnBase() {
-        Utilisateur u = dao.findById(idCree);
+        Utilisateur u = utilisateurRepository.findById(idCree).orElseThrow();
         u.setNom("Modifie");
-        dao.update(u);
+        utilisateurRepository.save(u);
 
-        Utilisateur relu = dao.findById(idCree);
+        Utilisateur relu = utilisateurRepository.findById(idCree).orElseThrow();
         assertEquals("Modifie", relu.getNom());
-        System.out.println("✅ update OK");
     }
 
     @Test
     @Order(5)
     void deleteSupprimeEnBase() {
-        dao.delete(idCree);
-        assertNull(dao.findById(idCree), "Après delete, findById doit être null");
-        System.out.println("✅ delete OK");
+        utilisateurRepository.deleteById(idCree);
+        assertNull(utilisateurRepository.findById(idCree).orElse(null));
     }
 }

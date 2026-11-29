@@ -1,25 +1,34 @@
 package fr.grouped.projet_assurance;
 
-
-import fr.grouped.projet_assurance.util.HibernateUtil;
-import org.hibernate.Session;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 
-import static org.junit.jupiter.api.Assertions.*;
+import javax.sql.DataSource;
+import java.sql.Connection;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+@SpringBootTest
 class ConnexionTest {
+
+    @Autowired
+    private EntityManager entityManager;
+
+    @Autowired
+    private DataSource dataSource;
 
     @Test
     void sessionFactoryEstInitialisee() {
-        assertNotNull(HibernateUtil.getSessionFactory(),
-            "SessionFactory null → vérifier hibernate.cfg.xml");
+        assertNotNull(entityManager, "EntityManager null → vérifier application.properties");
     }
 
     @Test
-    void sessionPeutEtreOuverte() {
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            assertTrue(session.isConnected(),
-                "Session non connectée → vérifier MySQL + config");
+    void sessionPeutEtreOuverte() throws Exception {
+        try (Connection connection = dataSource.getConnection()) {
+            assertFalse(connection.isClosed(), "Connexion fermée → vérifier MySQL + config");
         }
     }
 }

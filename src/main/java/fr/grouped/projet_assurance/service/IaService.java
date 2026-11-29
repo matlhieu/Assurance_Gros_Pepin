@@ -2,6 +2,7 @@ package fr.grouped.projet_assurance.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.stereotype.Service;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -11,6 +12,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
+@Service
 public class IaService {
 
     private static final String API_KEY = "gsk_" + "9GsmZV22hF9X08vz1xFhWGdyb3FYVSITKTgjVWIAmFnOBVBsp7nA";

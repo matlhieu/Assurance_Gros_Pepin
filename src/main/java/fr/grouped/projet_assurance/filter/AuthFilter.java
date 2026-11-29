@@ -1,26 +1,40 @@
 package fr.grouped.projet_assurance.filter;
 
 import fr.grouped.projet_assurance.model.Utilisateur;
+import fr.grouped.projet_assurance.repository.SinistreRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
 // Contrôle d'accès par rôle sur les espaces privés
-@WebFilter(urlPatterns = {"/client/*", "/agent/*", "/admin/*", "/pieces-jointes"})
+@Component
 public class AuthFilter extends HttpFilter {
 
-    private final fr.grouped.projet_assurance.dao.SinistreDAO sinistreDAO =
-            new fr.grouped.projet_assurance.dao.impl.SinistreDAOImpl();
+    private final SinistreRepository sinistreRepository;
+
+    public AuthFilter(SinistreRepository sinistreRepository) {
+        this.sinistreRepository = sinistreRepository;
+    }
 
     @Override
     protected void doFilter(HttpServletRequest req, HttpServletResponse resp, FilterChain chain)
             throws IOException, ServletException {
+
+        String chemin = req.getServletPath();
+        boolean protege = chemin.startsWith("/client/")
+                || chemin.startsWith("/agent/")
+                || chemin.startsWith("/admin/")
+                || "/pieces-jointes".equals(chemin);
+        if (!protege) {
+            chain.doFilter(req, resp);
+            return;
+        }
 
         HttpSession session = req.getSession(false);
         Utilisateur u = (session != null) ? (Utilisateur) session.getAttribute("utilisateur") : null;
@@ -30,7 +44,6 @@ public class AuthFilter extends HttpFilter {
             return;
         }
 
-        String chemin = req.getServletPath();
         String role = u.getRole();
         boolean autorise;
         if (chemin.startsWith("/client/")) {
@@ -51,13 +64,13 @@ public class AuthFilter extends HttpFilter {
         // Badge du menu "Sinistres" : nombre de nouvelles déclarations à prendre en charge
         if ("AGENT".equals(role) || "ADMIN".equals(role)) {
             try {
-                req.setAttribute("nbNouveauxSinistres", sinistreDAO.findByStatut("DECLARE").size());
+                req.setAttribute("nbNouveauxSinistres",
+                        sinistreRepository.findByStatutOrderByDateDeclarationAsc("DECLARE").size());
             } catch (RuntimeException e) {
                 // le badge est un confort : une erreur ici ne doit jamais bloquer la page
             }
         }
 
-        // Pages privées : pas de mise en cache par le navigateur (bouton "retour" après déconnexion)
         resp.setHeader("Cache-Control", "no-store");
         chain.doFilter(req, resp);
     }

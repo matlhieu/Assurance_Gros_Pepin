@@ -1,40 +1,35 @@
 package fr.grouped.projet_assurance.util;
 
-import fr.grouped.projet_assurance.dao.impl.ContratDAOImpl;
-import jakarta.servlet.ServletContextEvent;
-import jakarta.servlet.ServletContextListener;
-import jakarta.servlet.annotation.WebListener;
+import fr.grouped.projet_assurance.model.enums.StatutContrat;
+import fr.grouped.projet_assurance.repository.ContratRepository;
+import jakarta.servlet.ServletContext;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
 
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
+import java.time.LocalDate;
 
-// Passe en EXPIRE les contrats actifs dépassés au démarrage puis toutes les 6h
-@WebListener
-public class ExpirationContratsListener implements ServletContextListener {
+@Component
+public class ExpirationContratsListener {
 
-    private ScheduledExecutorService planificateur;
+    private final ContratRepository contratRepository;
+    private final ServletContext servletContext;
 
-    @Override
-    public void contextInitialized(ServletContextEvent sce) {
-        planificateur = Executors.newSingleThreadScheduledExecutor(r -> {
-            Thread t = new Thread(r, "expiration-contrats");
-            t.setDaemon(true);
-            return t;
-        });
-        planificateur.scheduleAtFixedRate(() -> {
-            try {
-                int n = new ContratDAOImpl().expirerContratsEchus();
-                if (n > 0) sce.getServletContext().log(n + " contrat(s) passé(s) en EXPIRE");
-            } catch (RuntimeException e) {
-                // base indisponible au démarrage par exemple : on réessaiera au prochain passage
-                sce.getServletContext().log("Expiration des contrats impossible : " + e.getMessage());
-            }
-        }, 0, 6, TimeUnit.HOURS);
+    public ExpirationContratsListener(ContratRepository contratRepository, ServletContext servletContext) {
+        this.contratRepository = contratRepository;
+        this.servletContext = servletContext;
     }
 
-    @Override
-    public void contextDestroyed(ServletContextEvent sce) {
-        if (planificateur != null) planificateur.shutdownNow();
+    @EventListener(ApplicationReadyEvent.class)
+    @Scheduled(fixedRate = 6 * 60 * 60 * 1000L)
+    public void expirerContratsEchus() {
+        try {
+            int n = contratRepository.expirerContratsEchus(
+                    StatutContrat.EXPIRE, StatutContrat.ACTIF, LocalDate.now());
+            if (n > 0) servletContext.log(n + " contrat(s) passé(s) en EXPIRE");
+        } catch (RuntimeException e) {
+            servletContext.log("Expiration des contrats impossible : " + e.getMessage());
+        }
     }
 }

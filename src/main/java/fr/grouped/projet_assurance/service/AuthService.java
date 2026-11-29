@@ -1,29 +1,24 @@
 package fr.grouped.projet_assurance.service;
 
-import fr.grouped.projet_assurance.dao.UtilisateurDAO;
-import fr.grouped.projet_assurance.dao.impl.UtilisateurDAOImpl;
 import fr.grouped.projet_assurance.model.Utilisateur;
+import fr.grouped.projet_assurance.repository.UtilisateurRepository;
 import fr.grouped.projet_assurance.util.PasswordUtil;
 import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.stereotype.Service;
 
 import java.util.Locale;
 
+@Service
 public class AuthService {
 
-    private final UtilisateurDAO utilisateurDAO;
+    private final UtilisateurRepository utilisateurRepository;
 
-    public AuthService() {
-        this.utilisateurDAO = new UtilisateurDAOImpl();
+    public AuthService(UtilisateurRepository utilisateurRepository) {
+        this.utilisateurRepository = utilisateurRepository;
     }
 
-    public AuthService(UtilisateurDAO dao) {
-        this.utilisateurDAO = dao;
-    }
-
-    public Utilisateur inscrire(String nom, String prenom, String email,
-                                // String telephone, String adresse,
-                                String motDePasse) {
-        if (utilisateurDAO.emailExists(email)) {
+    public Utilisateur inscrire(String nom, String prenom, String email, String motDePasse) {
+        if (utilisateurRepository.existsByEmail(email)) {
             throw new IllegalArgumentException("Cet email est déjà utilisé.");
         }
 
@@ -31,15 +26,11 @@ public class AuthService {
         u.setNom(nom);
         u.setPrenom(prenom);
         u.setEmail(email);
-        // u.setTelephone(telephone);
-        // u.setAdresse(adresse);
         u.setMotDePasse(PasswordUtil.hash(motDePasse));
         u.setRole("CLIENT");
-        // u.setDateInscription(java.time.LocalDate.now());
-        // u.setStatutCompte("ACTIF");
 
         try {
-            utilisateurDAO.save(u);
+            utilisateurRepository.save(u);
         } catch (RuntimeException e) {
             if (isEmailAlreadyUsed(e)) {
                 throw new IllegalArgumentException("Cet email est déjà utilisé.", e);
@@ -70,7 +61,7 @@ public class AuthService {
     }
 
     public Utilisateur authentifier(String email, String motDePasse) {
-        Utilisateur u = utilisateurDAO.findByEmail(email);
+        Utilisateur u = utilisateurRepository.findByEmail(email);
         if (u == null) return null;
         if (!PasswordUtil.check(motDePasse, u.getMotDePasse())) return null;
         return u;
