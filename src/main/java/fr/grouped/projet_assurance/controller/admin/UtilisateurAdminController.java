@@ -139,6 +139,8 @@ public class UtilisateurAdminController {
         String nom = clean(request.getParameter("nom"));
         String prenom = clean(request.getParameter("prenom"));
         String email = clean(request.getParameter("email"));
+        String telephone = clean(request.getParameter("telephone"));
+        String adresse = clean(request.getParameter("adresse"));
         String role = request.getParameter("role");
         String motDePasse = request.getParameter("motDePasse") == null ? "" : request.getParameter("motDePasse");
 
@@ -147,6 +149,12 @@ public class UtilisateurAdminController {
         if (!Validator.isNonVide(nom)) erreurs.put("nom", "Le nom est obligatoire.");
         if (!Validator.isNonVide(prenom)) erreurs.put("prenom", "Le prénom est obligatoire.");
         if (!Validator.isEmailValide(email)) erreurs.put("email", "L'adresse e-mail n'est pas valide.");
+        if (!telephone.isEmpty() && !Validator.isTelephoneValide(telephone)) {
+            erreurs.put("telephone", "Format de téléphone invalide.");
+        }
+        if (adresse.length() > 255) {
+            erreurs.put("adresse", "L'adresse ne doit pas dépasser 255 caractères.");
+        }
 
         // E-mail unique : occupé par un autre compte que celui modifié ?
         if (!erreurs.containsKey("email")) {
@@ -186,6 +194,8 @@ public class UtilisateurAdminController {
         u.setNom(nom);
         u.setPrenom(prenom);
         u.setEmail(email);
+        u.setTelephone(telephone.isEmpty() ? null : telephone);
+        u.setAdresse(adresse.isEmpty() ? null : adresse);
         u.setRole(role);
         if (!motDePasse.isBlank()) {
             u.setMotDePasse(PasswordUtil.hash(motDePasse));

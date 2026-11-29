@@ -2,6 +2,8 @@ package fr.grouped.projet_assurance.controller.admin;
 
 import fr.grouped.projet_assurance.model.TypeAssurance;
 import fr.grouped.projet_assurance.repository.TypeAssuranceRepository;
+import fr.grouped.projet_assurance.util.WebUtil;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,7 +27,9 @@ public class TypeAssuranceController {
     @GetMapping
     public String afficher(@RequestParam(defaultValue = "list") String action,
                            @RequestParam(required = false) Integer id,
+                           HttpServletRequest request,
                            Model model) {
+        WebUtil.consommerFlash(request);
         switch (action) {
             case "form" -> {
                 if (id != null) {
@@ -35,7 +39,12 @@ public class TypeAssuranceController {
             }
             case "delete" -> {
                 if (id != null) {
-                    typeRepository.deleteById(id);
+                    try {
+                        typeRepository.deleteById(id);
+                        WebUtil.flash(request, "succes", "Type d'assurance supprimé.");
+                    } catch (RuntimeException e) {
+                        WebUtil.flash(request, "erreur", "Impossible de supprimer ce type d'assurance car il est utilisé par des contrats.");
+                    }
                 }
                 return "redirect:/admin/types?action=list";
             }
@@ -52,7 +61,8 @@ public class TypeAssuranceController {
                               @RequestParam(required = false) String id,
                               @RequestParam(required = false) String nom,
                               @RequestParam(required = false) String description,
-                              @RequestParam(required = false) String prixBase) {
+                              @RequestParam(required = false) String prixBase,
+                              HttpServletRequest request) {
         if ("save".equals(action)) {
             TypeAssurance type = new TypeAssurance();
             if (id != null && !id.isEmpty()) {
@@ -62,6 +72,7 @@ public class TypeAssuranceController {
             type.setDescription(description);
             type.setPrixBase(new BigDecimal(prixBase));
             typeRepository.save(type);
+            WebUtil.flash(request, "succes", "Type d'assurance enregistré.");
         }
         return "redirect:/admin/types?action=list";
     }

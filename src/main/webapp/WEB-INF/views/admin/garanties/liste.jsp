@@ -1,52 +1,80 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <title>Gestion des Garanties</title>
+    <title>Garanties – Assurance Gros Pépin</title>
+    <%@ include file="/WEB-INF/views/commun/head.jspf" %>
 </head>
 <body>
-    <h1>Liste des Garanties</h1>
-    <p>
-        <a href="${pageContext.request.contextPath}/admin/garanties?action=form">+ Ajouter une garantie</a>
-    </p>
+    <%@ include file="/WEB-INF/header.jspf" %>
 
-    <table border="1" cellpadding="8" cellspacing="0">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nom</th>
-                <th>Description</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            <c:choose>
-                <c:when test="${empty garanties}">
-                    <tr>
-                        <td colspan="4" style="text-align: center;">Aucune garantie enregistrée.</td>
-                    </tr>
-                </c:when>
-                <c:otherwise>
-                    <c:forEach var="g" items="${garanties}">
-                        <tr>
-                            <td>${g.idGarantie}</td>
-                            <td>${g.nom}</td>
-                            <td>${g.description}</td>
-                            <td>
-                                <a href="${pageContext.request.contextPath}/admin/garanties?action=form&id=${g.idGarantie}">Modifier</a> |
-                                <a href="${pageContext.request.contextPath}/admin/garanties?action=delete&id=${g.idGarantie}" 
-                                   onclick="return confirm('Voulez-vous vraiment supprimer cette garantie ?');">Supprimer</a>
-                            </td>
-                        </tr>
-                    </c:forEach>
-                </c:otherwise>
-            </c:choose>
-        </tbody>
-    </table>
+    <main class="gp-page">
+        <section class="gp-bandeau">
+            <div class="gp-conteneur">
+                <div class="gp-bandeau-ligne">
+                    <div>
+                        <p class="gp-surtitre">Administration</p>
+                        <h1 class="gp-titre">Garanties</h1>
+                        <p class="gp-sous-titre">Gérez les garanties disponibles pour les contrats d'assurance.</p>
+                    </div>
+                    <div class="gp-bandeau-actions">
+                        <a href="${pageContext.request.contextPath}/admin/garanties?action=form" class="gp-bouton">
+                            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                            Nouvelle garantie
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-    <br>
-    <a href="${pageContext.request.contextPath}/index.jsp">Retour à l'accueil</a>
+        <div class="gp-conteneur gp-contenu">
+            <%@ include file="/WEB-INF/views/commun/flash.jspf" %>
+
+            <div class="gp-carte">
+                <c:choose>
+                    <c:when test="${empty garanties}">
+                        <div class="gp-vide">
+                            <p class="gp-vide-titre">Aucune garantie</p>
+                            <p>Aucune garantie n'est encore enregistrée.</p>
+                            <a href="${pageContext.request.contextPath}/admin/garanties?action=form" class="gp-bouton">Ajouter une garantie</a>
+                        </div>
+                    </c:when>
+                    <c:otherwise>
+                        <div class="gp-tableau-boite">
+                            <table class="gp-tableau">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nom</th>
+                                        <th>Description</th>
+                                        <th class="gp-actions"><span class="gp-visuellement-cache">Actions</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <c:forEach var="g" items="${garanties}">
+                                        <tr>
+                                            <td class="gp-ref">#${g.idGarantie}</td>
+                                            <td><strong><c:out value="${g.nom}"/></strong></td>
+                                            <td><c:out value="${g.description}"/></td>
+                                            <td class="gp-actions">
+                                                <a href="${pageContext.request.contextPath}/admin/garanties?action=form&id=${g.idGarantie}" class="gp-lien">Modifier</a>
+                                                <a href="${pageContext.request.contextPath}/admin/garanties?action=delete&id=${g.idGarantie}"
+                                                   class="gp-lien gp-lien-danger"
+                                                   onclick="return confirm('Supprimer la garantie ${fn:escapeXml(g.nom)} ?');">Supprimer</a>
+                                            </td>
+                                        </tr>
+                                    </c:forEach>
+                                </tbody>
+                            </table>
+                        </div>
+                    </c:otherwise>
+                </c:choose>
+            </div>
+        </div>
+    </main>
+
+    <%@ include file="/WEB-INF/footer.jspf" %>
 </body>
 </html>

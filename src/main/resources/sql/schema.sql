@@ -14,6 +14,8 @@ CREATE TABLE utilisateurs (
     mot_de_passe VARCHAR(100) NOT NULL,
     nom VARCHAR(50) NOT NULL,
     prenom VARCHAR(50) NOT NULL,
+    telephone VARCHAR(20),
+    adresse VARCHAR(255),
     role VARCHAR(20) NOT NULL
 );
 

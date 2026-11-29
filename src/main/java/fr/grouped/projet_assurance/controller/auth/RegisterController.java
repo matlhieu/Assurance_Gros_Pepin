@@ -28,8 +28,13 @@ public class RegisterController {
     @GetMapping
     public String afficher(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
-        if (session != null && session.getAttribute("utilisateur") != null) {
-            return "redirect:/client/dashboard";
+        Utilisateur u = (session != null) ? (Utilisateur) session.getAttribute("utilisateur") : null;
+        if (u != null) {
+            return switch (u.getRole()) {
+                case "ADMIN" -> "redirect:/admin/dashboard";
+                case "AGENT" -> "redirect:/agent/dashboard";
+                default -> "redirect:/client/dashboard";
+            };
         }
         return "views/auth/register";
     }
@@ -44,6 +49,12 @@ public class RegisterController {
                            @RequestParam(required = false) String confirmation,
                            HttpServletRequest request,
                            Model model) {
+
+        nom = nom != null ? nom.trim() : null;
+        prenom = prenom != null ? prenom.trim() : null;
+        email = email != null ? email.trim() : null;
+        telephone = telephone != null ? telephone.trim() : null;
+        adresse = adresse != null ? adresse.trim() : null;
 
         Map<String, String> erreurs = new HashMap<>();
 
@@ -73,6 +84,8 @@ public class RegisterController {
 
         if (!Validator.isNonVide(adresse)) {
             erreurs.put("adresse", "L'adresse est obligatoire.");
+        } else if (adresse.length() > 255) {
+            erreurs.put("adresse", "L'adresse ne doit pas dépasser 255 caractères.");
         }
 
         if (!Validator.isNonVide(motDePasse)) {
@@ -91,7 +104,7 @@ public class RegisterController {
         }
 
         try {
-            Utilisateur utilisateur = authService.inscrire(nom, prenom, email, motDePasse);
+            Utilisateur utilisateur = authService.inscrire(nom, prenom, email, telephone, adresse, motDePasse);
             HttpSession session = request.getSession();
             request.changeSessionId();
             session.setAttribute("utilisateur", utilisateur);

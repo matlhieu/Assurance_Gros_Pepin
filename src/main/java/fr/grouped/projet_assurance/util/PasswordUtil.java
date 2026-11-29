@@ -18,8 +18,11 @@ public final class PasswordUtil {
 
     public static boolean check(String motDePasseClair, String hash) {
         if (motDePasseClair == null || hash == null) return false;
+        String hashNormalise = (hash.startsWith("$2b$") || hash.startsWith("$2y$"))
+                ? "$2a$" + hash.substring(4)
+                : hash;
         try {
-            return BCrypt.checkpw(motDePasseClair, hash);
+            return BCrypt.checkpw(motDePasseClair, hashNormalise);
         } catch (IllegalArgumentException e) {
             return false;
         }

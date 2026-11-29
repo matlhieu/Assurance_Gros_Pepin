@@ -7,6 +7,8 @@
 <c:set var="vNom" value="${saisie ? param.nom : utilisateur.nom}"/>
 <c:set var="vPrenom" value="${saisie ? param.prenom : utilisateur.prenom}"/>
 <c:set var="vEmail" value="${saisie ? param.email : utilisateur.email}"/>
+<c:set var="vTelephone" value="${saisie ? param.telephone : utilisateur.telephone}"/>
+<c:set var="vAdresse" value="${saisie ? param.adresse : utilisateur.adresse}"/>
 <c:set var="vRole" value="${saisie ? param.role : (empty utilisateur ? 'CLIENT' : utilisateur.role)}"/>
 <!DOCTYPE html>
 <html lang="fr">
@@ -66,6 +68,16 @@
                             <label for="email">E-mail</label>
                             <input type="email" id="email" name="email" maxlength="100" required placeholder="jean.dupont@exemple.fr" value="<c:out value='${vEmail}'/>">
                             <c:if test="${not empty erreurs.email}"><p class="gp-erreur"><c:out value="${erreurs.email}"/></p></c:if>
+                        </div>
+                        <div class="gp-champ ${not empty erreurs.telephone ? 'gp-champ-invalide' : ''}">
+                            <label for="telephone">Téléphone</label>
+                            <input type="tel" id="telephone" name="telephone" maxlength="20" placeholder="0612345678" value="<c:out value='${vTelephone}'/>">
+                            <c:if test="${not empty erreurs.telephone}"><p class="gp-erreur"><c:out value="${erreurs.telephone}"/></p></c:if>
+                        </div>
+                        <div class="gp-champ ${not empty erreurs.adresse ? 'gp-champ-invalide' : ''}">
+                            <label for="adresse">Adresse</label>
+                            <input type="text" id="adresse" name="adresse" maxlength="255" placeholder="10 rue de la Paix, 75001 Paris" value="<c:out value='${vAdresse}'/>">
+                            <c:if test="${not empty erreurs.adresse}"><p class="gp-erreur"><c:out value="${erreurs.adresse}"/></p></c:if>
                         </div>
                     </div>
                 </div>

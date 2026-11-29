@@ -3,6 +3,7 @@ package fr.grouped.projet_assurance.controller.auth;
 import fr.grouped.projet_assurance.model.Utilisateur;
 import fr.grouped.projet_assurance.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,7 +22,12 @@ public class LoginController {
     }
 
     @GetMapping
-    public String afficher() {
+    public String afficher(HttpServletRequest req) {
+        HttpSession session = req.getSession(false);
+        Utilisateur u = (session != null) ? (Utilisateur) session.getAttribute("utilisateur") : null;
+        if (u != null) {
+            return redirectionParRole(u);
+        }
         return "views/auth/login";
     }
 
@@ -30,20 +36,27 @@ public class LoginController {
                             @RequestParam(required = false) String motDePasse,
                             HttpServletRequest req,
                             Model model) {
-        if (email == null || email.isBlank() || motDePasse == null || motDePasse.isBlank()) {
+        String emailPropre = email != null ? email.trim() : null;
+        if (emailPropre == null || emailPropre.isBlank() || motDePasse == null || motDePasse.isBlank()) {
             model.addAttribute("erreur", "Email et mot de passe sont obligatoires.");
             return "views/auth/login";
         }
 
-        Utilisateur u = authService.authentifier(email, motDePasse);
+        Utilisateur u = authService.authentifier(emailPropre, motDePasse);
         if (u == null) {
             model.addAttribute("erreur", "Identifiants incorrects.");
             return "views/auth/login";
         }
 
-        req.getSession().setAttribute("utilisateur", u);
-        req.getSession().setAttribute("role", u.getRole());
+        HttpSession session = req.getSession();
+        req.changeSessionId();
+        session.setAttribute("utilisateur", u);
+        session.setAttribute("role", u.getRole());
 
+        return redirectionParRole(u);
+    }
+
+    private String redirectionParRole(Utilisateur u) {
         return switch (u.getRole()) {
             case "ADMIN" -> "redirect:/admin/dashboard";
             case "AGENT" -> "redirect:/agent/dashboard";

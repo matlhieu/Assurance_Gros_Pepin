@@ -27,6 +27,17 @@ public class AuthFilter extends HttpFilter {
             throws IOException, ServletException {
 
         String chemin = req.getServletPath();
+        if (chemin == null || chemin.isEmpty()) {
+            chemin = req.getRequestURI().substring(req.getContextPath().length());
+        }
+
+        if ("/".equals(chemin) || "/index.jsp".equals(chemin)
+                || "/login".equals(chemin) || "/register".equals(chemin) || "/logout".equals(chemin)
+                || chemin.startsWith("/css/") || chemin.startsWith("/image/")) {
+            chain.doFilter(req, resp);
+            return;
+        }
+
         boolean protege = chemin.startsWith("/client/")
                 || chemin.startsWith("/agent/")
                 || chemin.startsWith("/admin/")

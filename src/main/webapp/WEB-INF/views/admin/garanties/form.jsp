@@ -1,38 +1,59 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <title>${empty garantie ? 'Nouvelle' : 'Modifier'} Garantie</title>
+    <title>${empty garantie ? 'Nouvelle garantie' : 'Modifier la garantie'} – Assurance Gros Pépin</title>
+    <%@ include file="/WEB-INF/views/commun/head.jspf" %>
 </head>
 <body>
-    <h1>${empty garantie ? 'Ajouter une garantie' : 'Modifier la garantie'}</h1>
+    <%@ include file="/WEB-INF/header.jspf" %>
 
-    <form action="${pageContext.request.contextPath}/admin/garanties" method="post">
-        
-        <c:if test="${not empty garantie}">
-            <input type="hidden" name="id" value="${garantie.idGarantie}">
-        </c:if>
-        
-        <input type="hidden" name="action" value="save">
+    <main class="gp-page">
+        <section class="gp-bandeau">
+            <div class="gp-conteneur">
+                <ol class="gp-fil">
+                    <li><a href="${pageContext.request.contextPath}/admin/garanties?action=list">Garanties</a></li>
+                    <li>${empty garantie ? 'Nouvelle garantie' : 'Modifier'}</li>
+                </ol>
+                <div class="gp-bandeau-ligne">
+                    <div>
+                        <h1 class="gp-titre">${empty garantie ? 'Ajouter une garantie' : 'Modifier la garantie'}</h1>
+                        <p class="gp-sous-titre">Renseignez le nom et le descriptif de la garantie.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-        <div>
-            <label for="nom">Nom de la garantie :</label><br>
-            <input type="text" id="nom" name="nom" value="${garantie.nom}" required>
+        <div class="gp-conteneur gp-contenu">
+            <form action="${pageContext.request.contextPath}/admin/garanties" method="post" class="gp-carte">
+                <c:if test="${not empty garantie}">
+                    <input type="hidden" name="id" value="${garantie.idGarantie}">
+                </c:if>
+                <input type="hidden" name="action" value="save">
+
+                <div class="gp-form-section">
+                    <div class="gp-champ">
+                        <label for="nom">Nom de la garantie</label>
+                        <input type="text" id="nom" name="nom" maxlength="50" required value="<c:out value='${garantie.nom}'/>">
+                    </div>
+                    <div class="gp-champ">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" rows="4"><c:out value="${garantie.description}"/></textarea>
+                    </div>
+                </div>
+
+                <div class="gp-form-actions">
+                    <a href="${pageContext.request.contextPath}/admin/garanties?action=list" class="gp-bouton-contour">Annuler</a>
+                    <button type="submit" class="gp-bouton">
+                        <svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg>
+                        Enregistrer
+                    </button>
+                </div>
+            </form>
         </div>
-        <br>
-        
-        <div>
-            <label for="description">Description :</label><br>
-            <textarea id="description" name="description" rows="4" cols="40">${garantie.description}</textarea>
-        </div>
-        <br>
-        
-        <div>
-            <button type="submit">Enregistrer</button>
-            <a href="${pageContext.request.contextPath}/admin/garanties?action=list">Annuler</a>
-        </div>
-    </form>
+    </main>
+
+    <%@ include file="/WEB-INF/footer.jspf" %>
 </body>
 </html>

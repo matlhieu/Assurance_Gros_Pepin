@@ -2,6 +2,8 @@ package fr.grouped.projet_assurance.controller.admin;
 
 import fr.grouped.projet_assurance.model.Garantie;
 import fr.grouped.projet_assurance.repository.GarantieRepository;
+import fr.grouped.projet_assurance.util.WebUtil;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,7 +26,9 @@ public class GarantieController {
     @GetMapping
     public String afficher(@RequestParam(defaultValue = "list") String action,
                            @RequestParam(required = false) Integer id,
+                           HttpServletRequest request,
                            Model model) {
+        WebUtil.consommerFlash(request);
         switch (action) {
             case "form" -> {
                 if (id != null) {
@@ -34,7 +38,12 @@ public class GarantieController {
             }
             case "delete" -> {
                 if (id != null) {
-                    garantieRepository.deleteById(id);
+                    try {
+                        garantieRepository.deleteById(id);
+                        WebUtil.flash(request, "succes", "Garantie supprimée.");
+                    } catch (RuntimeException e) {
+                        WebUtil.flash(request, "erreur", "Impossible de supprimer cette garantie car elle est utilisée.");
+                    }
                 }
                 return "redirect:/admin/garanties?action=list";
             }
@@ -50,7 +59,8 @@ public class GarantieController {
     public String enregistrer(@RequestParam(required = false) String action,
                               @RequestParam(required = false) String id,
                               @RequestParam(required = false) String nom,
-                              @RequestParam(required = false) String description) {
+                              @RequestParam(required = false) String description,
+                              HttpServletRequest request) {
         if ("save".equals(action)) {
             Garantie garantie = new Garantie();
             if (id != null && !id.isEmpty()) {
@@ -59,6 +69,7 @@ public class GarantieController {
             garantie.setNom(nom);
             garantie.setDescription(description);
             garantieRepository.save(garantie);
+            WebUtil.flash(request, "succes", "Garantie enregistrée.");
         }
         return "redirect:/admin/garanties?action=list";
     }
