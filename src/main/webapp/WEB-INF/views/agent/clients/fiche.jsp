@@ -23,7 +23,11 @@
                         <span class="gp-avatar">${WebUtil.initiales(client.prenom, client.nom)}</span>
                         <div>
                             <h1 class="gp-titre"><c:out value="${client.prenom} ${client.nom}"/></h1>
-                            <p class="gp-sous-titre" style="margin-top:6px">Client n° ${WebUtil.numeroClient(client.idUtilisateur)} · <c:out value="${client.email}"/></p>
+                            <p class="gp-sous-titre" style="margin-top:6px">
+                                Client n° ${WebUtil.numeroClient(client.idUtilisateur)} · <c:out value="${client.email}"/>
+                                <c:if test="${not empty client.telephone}"> · <c:out value="${client.telephone}"/></c:if>
+                                <c:if test="${not empty client.adresse}"> · <c:out value="${client.adresse}"/></c:if>
+                            </p>
                         </div>
                     </div>
                     <div class="gp-bandeau-actions">

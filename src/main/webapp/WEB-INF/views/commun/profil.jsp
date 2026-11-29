@@ -81,6 +81,20 @@
                                 <span class="gp-aide">Elle vous sert d'identifiant de connexion.</span>
                                 <c:if test="${not empty erreurs.email}"><p class="gp-erreur"><c:out value="${erreurs.email}"/></p></c:if>
                             </div>
+                            <div class="gp-form-grille">
+                                <div class="gp-champ ${not empty erreurs.telephone ? 'gp-champ-invalide' : ''}">
+                                    <label for="telephone">Téléphone</label>
+                                    <input type="tel" id="telephone" name="telephone" maxlength="20" autocomplete="tel"
+                                           value="<c:out value='${erreurInfos ? param.telephone : profil.telephone}'/>">
+                                    <c:if test="${not empty erreurs.telephone}"><p class="gp-erreur"><c:out value="${erreurs.telephone}"/></p></c:if>
+                                </div>
+                                <div class="gp-champ ${not empty erreurs.adresse ? 'gp-champ-invalide' : ''}">
+                                    <label for="adresse">Adresse</label>
+                                    <input type="text" id="adresse" name="adresse" maxlength="255" autocomplete="street-address"
+                                           value="<c:out value='${erreurInfos ? param.adresse : profil.adresse}'/>">
+                                    <c:if test="${not empty erreurs.adresse}"><p class="gp-erreur"><c:out value="${erreurs.adresse}"/></p></c:if>
+                                </div>
+                            </div>
                         </div>
                         <div class="gp-form-actions">
                             <span></span>

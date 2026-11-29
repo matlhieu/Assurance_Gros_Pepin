@@ -48,6 +48,8 @@ public class ProfilServlet extends HttpServlet {
             String prenom = nettoyer(req.getParameter("prenom"));
             String nom = nettoyer(req.getParameter("nom"));
             String email = nettoyer(req.getParameter("email")).toLowerCase(Locale.ROOT);
+            String telephone = nettoyer(req.getParameter("telephone"));
+            String adresse = nettoyer(req.getParameter("adresse"));
 
             if (!Validator.isNonVide(prenom) || prenom.length() > 50) erreurs.put("prenom", "Indiquez votre prénom (50 caractères maximum).");
             if (!Validator.isNonVide(nom) || nom.length() > 50) erreurs.put("nom", "Indiquez votre nom (50 caractères maximum).");
@@ -59,11 +61,19 @@ public class ProfilServlet extends HttpServlet {
                     erreurs.put("email", "Cette adresse est déjà utilisée par un autre compte.");
                 }
             }
+            if (!telephone.isEmpty() && !Validator.isTelephoneValide(telephone)) {
+                erreurs.put("telephone", "Format de téléphone invalide.");
+            }
+            if (adresse.length() > 255) {
+                erreurs.put("adresse", "L'adresse ne doit pas dépasser 255 caractères.");
+            }
 
             if (erreurs.isEmpty()) {
                 u.setPrenom(prenom);
                 u.setNom(nom);
                 u.setEmail(email);
+                u.setTelephone(telephone.isEmpty() ? null : telephone);
+                u.setAdresse(adresse.isEmpty() ? null : adresse);
                 utilisateurDAO.update(u);
                 req.getSession().setAttribute("utilisateur", u);   // le header affiche les nouvelles infos
                 WebUtil.flash(req, "succes", "Vos informations ont bien été mises à jour.");

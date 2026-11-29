@@ -35,11 +35,11 @@ public class RegisterServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        String nom          = request.getParameter("nom");
-        String prenom       = request.getParameter("prenom");
-        String email        = request.getParameter("email");
-        String telephone    = request.getParameter("telephone");
-        String adresse      = request.getParameter("adresse");
+        String nom          = nettoyer(request.getParameter("nom"));
+        String prenom       = nettoyer(request.getParameter("prenom"));
+        String email        = nettoyer(request.getParameter("email"));
+        String telephone    = nettoyer(request.getParameter("telephone"));
+        String adresse      = nettoyer(request.getParameter("adresse"));
         String motDePasse   = request.getParameter("motDePasse");
         String confirmation = request.getParameter("confirmation");
 
@@ -71,6 +71,8 @@ public class RegisterServlet extends HttpServlet {
 
         if (!Validator.isNonVide(adresse)) {
             erreurs.put("adresse", "L'adresse est obligatoire.");
+        } else if (adresse.length() > 255) {
+            erreurs.put("adresse", "L'adresse ne doit pas dépasser 255 caractères.");
         }
 
         if (!Validator.isNonVide(motDePasse)) {
@@ -79,7 +81,7 @@ public class RegisterServlet extends HttpServlet {
             erreurs.put("motDePasse", "Le mot de passe doit contenir au moins 6 caractères.");
         }
 
-        if (!motDePasse.equals(confirmation)) {
+        if (motDePasse == null || !motDePasse.equals(confirmation)) {
             erreurs.put("confirmation", "Les mots de passe ne correspondent pas.");
         }
 
@@ -97,7 +99,7 @@ public class RegisterServlet extends HttpServlet {
 
         try {
             Utilisateur utilisateur = authService.inscrire(
-                    nom, prenom, email, motDePasse);
+                    nom, prenom, email, telephone, adresse, motDePasse);
 
             HttpSession session = request.getSession();
             request.changeSessionId();
@@ -117,5 +119,9 @@ public class RegisterServlet extends HttpServlet {
             request.getRequestDispatcher("/WEB-INF/views/auth/register.jsp")
                    .forward(request, response);
         }
+    }
+
+    private static String nettoyer(String s) {
+        return s == null ? null : s.trim();
     }
 }

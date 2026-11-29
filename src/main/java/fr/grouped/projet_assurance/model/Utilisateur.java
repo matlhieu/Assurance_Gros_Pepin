@@ -30,6 +30,12 @@ public class Utilisateur {
     @Column(nullable = false, length = 50)
     private String prenom;
 
+    @Column(length = 20)
+    private String telephone;
+
+    @Column(length = 255)
+    private String adresse;
+
     @Column(nullable = false, length = 20)
     private String role;         // CLIENT / AGENT / ADMIN
 
@@ -72,6 +78,22 @@ public class Utilisateur {
 
     public void setPrenom(String prenom) {
         this.prenom = prenom;
+    }
+
+    public String getTelephone() {
+        return telephone;
+    }
+
+    public void setTelephone(String telephone) {
+        this.telephone = telephone;
+    }
+
+    public String getAdresse() {
+        return adresse;
+    }
+
+    public void setAdresse(String adresse) {
+        this.adresse = adresse;
     }
 
     public String getRole() {

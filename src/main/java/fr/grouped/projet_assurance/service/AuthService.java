@@ -21,18 +21,19 @@ public class AuthService {
     }
 
     public Utilisateur inscrire(String nom, String prenom, String email,
-                                // String telephone, String adresse,
+                                String telephone, String adresse,
                                 String motDePasse) {
-        if (utilisateurDAO.emailExists(email)) {
+        String emailNormalise = email.trim().toLowerCase(Locale.ROOT);
+        if (utilisateurDAO.emailExists(emailNormalise)) {
             throw new IllegalArgumentException("Cet email est déjà utilisé.");
         }
 
         Utilisateur u = new Utilisateur();
-        u.setNom(nom);
-        u.setPrenom(prenom);
-        u.setEmail(email);
-        // u.setTelephone(telephone);
-        // u.setAdresse(adresse);
+        u.setNom(nom.trim());
+        u.setPrenom(prenom.trim());
+        u.setEmail(emailNormalise);
+        u.setTelephone(telephone != null && !telephone.isBlank() ? telephone.trim() : null);
+        u.setAdresse(adresse != null && !adresse.isBlank() ? adresse.trim() : null);
         u.setMotDePasse(PasswordUtil.hash(motDePasse));
         u.setRole("CLIENT");
         // u.setDateInscription(java.time.LocalDate.now());
