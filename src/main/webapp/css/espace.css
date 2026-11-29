@@ -887,6 +887,7 @@ a.gp-contrat:hover {
 .gp-champ input[type="number"],
 .gp-champ input[type="date"],
 .gp-champ input[type="email"],
+.gp-champ input[type="tel"],
 .gp-champ input[type="password"],
 .gp-champ select,
 .gp-champ textarea {
