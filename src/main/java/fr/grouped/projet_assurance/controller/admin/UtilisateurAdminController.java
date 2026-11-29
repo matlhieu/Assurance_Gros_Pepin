@@ -1,0 +1,215 @@
+package fr.grouped.projet_assurance.controller.admin;
+
+import fr.grouped.projet_assurance.model.Utilisateur;
+import fr.grouped.projet_assurance.repository.UtilisateurRepository;
+import fr.grouped.projet_assurance.util.PasswordUtil;
+import fr.grouped.projet_assurance.util.Validator;
+import fr.grouped.projet_assurance.util.WebUtil;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+// Gestion des utilisateurs et rôles (admin)
+@Controller
+@RequestMapping("/admin/utilisateurs")
+public class UtilisateurAdminController {
+
+    private static final List<String> ROLES = List.of("CLIENT", "AGENT", "ADMIN");
+
+    private final UtilisateurRepository utilisateurRepository;
+
+    public UtilisateurAdminController(UtilisateurRepository utilisateurRepository) {
+        this.utilisateurRepository = utilisateurRepository;
+    }
+
+    @GetMapping
+    public String afficher(HttpServletRequest request, HttpServletResponse response, Model model) throws IOException {
+        WebUtil.consommerFlash(request);
+        String base = request.getContextPath() + request.getServletPath();
+        model.addAttribute("baseUrl", base);
+        model.addAttribute("idConnecte", WebUtil.utilisateurConnecte(request).getIdUtilisateur());
+        model.addAttribute("roles", ROLES);
+
+        String action = request.getParameter("action");
+        if (action == null) action = "list";
+
+        switch (action) {
+            case "form" -> {
+                Integer id = WebUtil.parseId(request.getParameter("id"));
+                if (id != null) {
+                    Utilisateur u = utilisateurRepository.findById(id).orElse(null);
+                    if (u == null) { response.sendError(HttpServletResponse.SC_NOT_FOUND); return null; }
+                    model.addAttribute("utilisateur", u);
+                }
+                return "views/admin/utilisateurs/form";
+            }
+            case "delete" -> {
+                Integer id = WebUtil.parseId(request.getParameter("id"));
+                if (id == null) { response.sendError(HttpServletResponse.SC_NOT_FOUND); return null; }
+
+                if (id == WebUtil.utilisateurConnecte(request).getIdUtilisateur()) {
+                    WebUtil.flash(request, "erreur", "Vous ne pouvez pas supprimer votre propre compte.");
+                } else {
+                    try {
+                        utilisateurRepository.deleteById(id);
+                        WebUtil.flash(request, "succes", "Utilisateur supprimé.");
+                    } catch (RuntimeException e) {
+                        // Utilisateur référencé par des contrats / sinistres / paiements (clé étrangère)
+                        WebUtil.flash(request, "erreur",
+                                "Cet utilisateur possède des contrats ou des sinistres : il ne peut pas être supprimé.");
+                    }
+                }
+                return "redirect:/admin/utilisateurs";
+            }
+            default -> {
+                return preparerListe(request, model);
+            }
+        }
+    }
+
+    private String preparerListe(HttpServletRequest request, Model model) {
+        List<Utilisateur> tous = utilisateurRepository.findAll();
+
+        // Compteurs par rôle pour les onglets (0 par défaut pour chaque rôle connu)
+        Map<String, Integer> compteurs = new LinkedHashMap<>();
+        ROLES.forEach(r -> compteurs.put(r, 0));
+        tous.forEach(u -> {
+            String r = (u.getRole() == null) ? "AUTRE" : u.getRole();
+            compteurs.merge(r, 1, Integer::sum);
+        });
+
+        // Filtres : rôle (onglet) et recherche texte
+        // Attention : List.of(...) est immuable, contains(null) lève une NullPointerException
+        String roleParam = request.getParameter("role");
+        String filtreRole = (roleParam != null && ROLES.contains(roleParam)) ? roleParam : null;
+        String q = request.getParameter("q") == null ? "" : request.getParameter("q").trim().toLowerCase();
+
+        List<Utilisateur> utilisateurs = new ArrayList<>(tous);
+        if (filtreRole != null) {
+            utilisateurs.removeIf(u -> !filtreRole.equals(u.getRole()));
+        }
+        if (!q.isEmpty()) {
+            utilisateurs.removeIf(u ->
+                    !nomComplet(u).toLowerCase().contains(q)
+                    && !u.getEmail().toLowerCase().contains(q));
+        }
+
+        // Tri : rôle (ADMIN puis AGENT puis CLIENT) puis nom puis prénom
+        utilisateurs.sort((a, b) -> {
+            int r = Integer.compare(poidsRole(a.getRole()), poidsRole(b.getRole()));
+            if (r != 0) return r;
+            r = a.getNom() == null ? 0 : a.getNom().compareToIgnoreCase(b.getNom());
+            if (r != 0) return r;
+            return a.getPrenom() == null ? 0 : a.getPrenom().compareToIgnoreCase(b.getPrenom());
+        });
+
+        model.addAttribute("compteurs", compteurs);
+        model.addAttribute("nbTotal", tous.size());
+        model.addAttribute("filtreRole", filtreRole);
+        model.addAttribute("utilisateurs", utilisateurs);
+        return "views/admin/utilisateurs/liste";
+    }
+
+    private static int poidsRole(String role) {
+        return switch (role == null ? "" : role) { case "ADMIN" -> 0; case "AGENT" -> 1; default -> 2; };
+    }
+
+    private static String nomComplet(Utilisateur u) {
+        return (u.getPrenom() == null ? "" : u.getPrenom()) + " " + (u.getNom() == null ? "" : u.getNom());
+    }
+
+    @PostMapping
+    public String enregistrer(HttpServletRequest request, HttpServletResponse response, Model model) throws IOException {
+        String base = request.getContextPath() + request.getServletPath();
+        model.addAttribute("baseUrl", base);
+        model.addAttribute("roles", ROLES);
+
+        Integer id = WebUtil.parseId(request.getParameter("id"));
+        String nom = clean(request.getParameter("nom"));
+        String prenom = clean(request.getParameter("prenom"));
+        String email = clean(request.getParameter("email"));
+        String role = request.getParameter("role");
+        String motDePasse = request.getParameter("motDePasse") == null ? "" : request.getParameter("motDePasse");
+
+        Map<String, String> erreurs = new LinkedHashMap<>();
+
+        if (!Validator.isNonVide(nom)) erreurs.put("nom", "Le nom est obligatoire.");
+        if (!Validator.isNonVide(prenom)) erreurs.put("prenom", "Le prénom est obligatoire.");
+        if (!Validator.isEmailValide(email)) erreurs.put("email", "L'adresse e-mail n'est pas valide.");
+
+        // E-mail unique : occupé par un autre compte que celui modifié ?
+        if (!erreurs.containsKey("email")) {
+            Utilisateur existant = utilisateurRepository.findByEmail(email);
+            int idModifie = (id == null) ? -1 : id;
+            if (existant != null && existant.getIdUtilisateur() != idModifie) {
+                erreurs.put("email", "Cet e-mail est déjà utilisé par un autre compte.");
+            }
+        }
+
+        if (role == null || !ROLES.contains(role)) erreurs.put("role", "Choisissez un rôle valide.");
+
+        boolean creation = (id == null);
+        if (creation && motDePasse.isBlank()) {
+            erreurs.put("motDePasse", "Un mot de passe est obligatoire à la création du compte.");
+        } else if (!motDePasse.isBlank() && !Validator.isMotDePasseValide(motDePasse)) {
+            erreurs.put("motDePasse", "Le mot de passe doit contenir au moins 6 caractères.");
+        }
+
+        // Ne pas pouvoir se retirer son propre rôle ADMIN (sinon l'administrateur se bloque lui-même)
+        Utilisateur connecte = WebUtil.utilisateurConnecte(request);
+        if (!erreurs.containsKey("role") && !creation
+                && id == connecte.getIdUtilisateur() && !"ADMIN".equals(role)) {
+            erreurs.put("role", "Vous ne pouvez pas retirer votre propre rôle d'administrateur.");
+        }
+
+        if (!erreurs.isEmpty()) {
+            // Réaffiche le formulaire avec les erreurs et les valeurs saisies (voir form.jsp)
+            if (id != null) model.addAttribute("utilisateur", utilisateurRepository.findById(id).orElse(null));
+            model.addAttribute("erreurs", erreurs);
+            return "views/admin/utilisateurs/form";
+        }
+
+        Utilisateur u = creation ? new Utilisateur() : utilisateurRepository.findById(id).orElse(null);
+        if (u == null) { response.sendError(HttpServletResponse.SC_NOT_FOUND); return null; }
+
+        u.setNom(nom);
+        u.setPrenom(prenom);
+        u.setEmail(email);
+        u.setRole(role);
+        if (!motDePasse.isBlank()) {
+            u.setMotDePasse(PasswordUtil.hash(motDePasse));
+        }
+
+        try {
+            u = utilisateurRepository.save(u);
+            WebUtil.flash(request, "succes",
+                    creation ? "Utilisateur créé avec le rôle " + role + "." : "Utilisateur mis à jour.");
+        } catch (RuntimeException e) {
+            WebUtil.flash(request, "erreur", "Enregistrement impossible : " + e.getMessage());
+        }
+
+        // Si l'administrateur vient de modifier son propre compte, rafraîchit la session
+        if (!creation && u.getIdUtilisateur() == connecte.getIdUtilisateur()) {
+            HttpSession session = request.getSession();
+            session.setAttribute("utilisateur", u);
+            session.setAttribute("role", u.getRole());
+        }
+
+        return "redirect:/admin/utilisateurs";
+    }
+
+    private static String clean(String s) {
+        return s == null ? "" : s.trim();
+    }
+}
